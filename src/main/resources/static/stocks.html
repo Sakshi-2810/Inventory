@@ -213,9 +213,11 @@ input.inline-edit:focus { border-color: var(--primary); outline: none; }
 
 <script>
 let stocksData = [];
-let stockNameSortAscending = false;
-document.getElementById('stockNameSortButton').addEventListener('click', function() {
-    stockNameSortAscending = !stockNameSortAscending;
+const savedStockNameSort = localStorage.getItem('stockNameSortAscending');
+let stockNameSortAscending = savedStockNameSort === 'true';
+let hasSavedStockNameSort = savedStockNameSort !== null;
+
+function sortStockRows() {
     const tbody = document.querySelector('#stocksTable tbody');
     const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => row.querySelector('input[data-field="name"]'));
     rows.sort((a, b) => {
@@ -230,8 +232,16 @@ document.getElementById('stockNameSortButton').addEventListener('click', functio
     });
 
     document.getElementById('stockNameHeader').setAttribute('aria-sort', stockNameSortAscending ? 'ascending' : 'descending');
-    this.textContent = stockNameSortAscending ? '▲' : '▼';
-    this.setAttribute('aria-label', `Sort by stock name ${stockNameSortAscending ? 'descending' : 'ascending'}`);
+    const sortButton = document.getElementById('stockNameSortButton');
+    sortButton.textContent = stockNameSortAscending ? '▲' : '▼';
+    sortButton.setAttribute('aria-label', `Sort by stock name ${stockNameSortAscending ? 'descending' : 'ascending'}`);
+}
+
+document.getElementById('stockNameSortButton').addEventListener('click', function() {
+    stockNameSortAscending = !stockNameSortAscending;
+    hasSavedStockNameSort = true;
+    localStorage.setItem('stockNameSortAscending', stockNameSortAscending);
+    sortStockRows();
 });
 
 document.getElementById('stockSearchInput').addEventListener('input', function() {
@@ -344,6 +354,9 @@ async function loadStocks() {
 
             tbody.appendChild(tr);
         });
+        if (hasSavedStockNameSort) {
+            sortStockRows();
+        }
     } catch (err) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Error: ${err.message}</td></tr>`;
     }
