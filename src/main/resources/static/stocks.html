@@ -292,7 +292,7 @@ async function loadStocks() {
                     <span class="spinner" style="display:none;">⏳</span>
                     </button>
 
-                    <button class="btn btn-danger" onclick="deleteStock(this,'${stock.itemId}')">
+                    <button class="btn btn-danger">
                     <span class="btn-text">Delete</span>
                     <span class="spinner" style="display:none;">⏳</span>
                     </button>
@@ -301,6 +301,9 @@ async function loadStocks() {
             `;
 
             const saveBtn = tr.querySelector('.save-btn');
+            tr.querySelector('.btn-danger').addEventListener('click', event => {
+                deleteStock(event.currentTarget, stock.itemId, stock.itemName);
+            });
 
             // Show Save button when any field is changed
             tr.querySelectorAll('.stock-input').forEach(input => {
@@ -386,15 +389,16 @@ async function saveNewStock(){
      }
 }
 
-async function deleteStock(btn, name){
+async function deleteStock(btn, stockId, stockName){
+    if(!confirm(`Delete stock ${stockName}?`)) return;
+
     const spinner = btn.querySelector('.spinner');
     const text = btn.querySelector('.btn-text');
 
     spinner.style.display = 'inline-block';
     text.style.display = 'none';
-    if(!confirm(`Delete stock ${name}?`)) return;
     try{
-        await fetch(`/stock/delete?stockId=${encodeURIComponent(name)}`,{method:'DELETE'});
+        await fetch(`/stock/delete?stockId=${encodeURIComponent(stockId)}`,{method:'DELETE'});
         loadStocks();
     }catch(e){ console.error(e); } finally{
          spinner.style.display = 'none';
